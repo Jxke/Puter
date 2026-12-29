@@ -10,7 +10,7 @@ import { randomBytes,timingSafeEqual } from 'node:crypto';
 import { Bridge } from './bridge.mjs';
 import { resetCredits,windows,recoverJob,deliveryOutcome } from './queue.mjs';
 
-const root = path.dirname(fileURLToPath(import.meta.url));
+const root = fileURLToPath(new URL('../',import.meta.url));
 const dataDir = process.env.MOTE_DATA_DIR || path.join(root,'.local'); mkdirSync(dataDir,{recursive:true});
 const dataFile = path.join(dataDir,'queue.json');
 const secretFile = path.join(dataDir,'pairing-code');

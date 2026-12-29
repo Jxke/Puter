@@ -26,7 +26,7 @@ async function api(route,body){
 }
 async function ensureService(){
   try{await api('state');return;}catch{}
-  serviceProcess=spawn(process.execPath,[path.join(root,'server.mjs')],{env:{...process.env,MOTE_DATA_DIR:local,ELECTRON_RUN_AS_NODE:'1'},windowsHide:true,stdio:'ignore',detached:false});
+  serviceProcess=spawn(process.execPath,[path.join(root,'src/server.mjs')],{env:{...process.env,MOTE_DATA_DIR:local,ELECTRON_RUN_AS_NODE:'1'},windowsHide:true,stdio:'ignore',detached:false});
   serviceProcess.on('error',e=>console.error(e.message));
   for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,200));try{await api('state');return;}catch{}}
   throw new Error('Could not start the local Codex service. Check whether port 4783 is in use.');

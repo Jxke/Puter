@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test test.mjs desktop.test.cjs",
+    "start": "node src/server.mjs",
+    "test": "node --test test/server.test.mjs test/desktop.test.cjs",
     "desktop": "electron desktop/main.cjs",
     "dist:win": "electron-builder --win nsis --publish never",
     "dist:mac": "electron-builder --mac dmg --publish never"
@@ -30,12 +30,8 @@
     "files": [
       "desktop/**/*",
       "public/**/*",
-      "server.mjs",
-      "bridge.mjs",
-      "forecast.mjs",
-      "chat-usage.mjs",
-      "queue.mjs",
-      "package.json"
+      "package.json",
+      "src/**/*"
     ],
     "win": {
       "icon": "public/puter-app.ico",

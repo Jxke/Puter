@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-let logic;try{logic=require('./desktop/logic.cjs');}catch{logic={};}
+let logic;try{logic=require('../desktop/logic.cjs');}catch{logic={};}
 test('pet bounds stay inside a work area, including a monitor left of the primary',()=>{
   assert.equal(typeof logic.clampPosition,'function','desktop window positioning is not implemented');
   assert.deepEqual(logic.clampPosition({x:-2100,y:1000,width:150,height:174},{x:-1920,y:0,width:1920,height:1040}),{x:-1920,y:866});
@@ -32,10 +32,10 @@ test('wander bouts alternate direction and reverse at either display edge',()=>{
 });
 test('pet uses one complete mood illustration and clips scan to the CRT screen',()=>{
   const fs=require('node:fs'),path=require('node:path');
-  const html=fs.readFileSync(path.join(__dirname,'desktop/index.html'),'utf8');
-  const renderer=fs.readFileSync(path.join(__dirname,'desktop/renderer.js'),'utf8');
-  const css=fs.readFileSync(path.join(__dirname,'desktop/style.css'),'utf8');
-  const rig=fs.readFileSync(path.join(__dirname,'public/puter-state.mjs'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'../desktop/index.html'),'utf8');
+  const renderer=fs.readFileSync(path.join(__dirname,'../desktop/renderer.js'),'utf8');
+  const css=fs.readFileSync(path.join(__dirname,'../desktop/style.css'),'utf8');
+  const rig=fs.readFileSync(path.join(__dirname,'../public/puter-state.mjs'),'utf8');
   assert.match(renderer,/puterRigMarkup\('\.\.\/public\/puter\.png','pet'\)/,'desktop view must mount the shared character artwork');
   assert.doesNotMatch(rig,/puter-arm|puter-glove|body-clip/,'the original character artwork should supply the hands without vector overlays');
   assert.match(rig,/class="crt-glass-effect" clip-path="url\(#\$\{prefix\}-screen-clip\)"/);
@@ -55,8 +55,8 @@ test('pet uses one complete mood illustration and clips scan to the CRT screen',
 });
 test('desktop Puter uses original hands and keeps activity badges outside the moving artwork',()=>{
   const fs=require('node:fs'),path=require('node:path');
-  const html=fs.readFileSync(path.join(__dirname,'desktop/index.html'),'utf8');
-  const css=fs.readFileSync(path.join(__dirname,'desktop/style.css'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'../desktop/index.html'),'utf8');
+  const css=fs.readFileSync(path.join(__dirname,'../desktop/style.css'),'utf8');
   assert.match(html,/id="pet-art-mount"><\/span><\/span><span id="pet-status"/,'status badge must be outside the moving character wrapper');
   assert.doesNotMatch(html,/puter-arm|puter-glove/);
   assert.match(css,/#pet\[data-mood="normal"\]\[data-activity="idle"\] \.puter-shell\{animation:pet-stable-breathe/);
@@ -65,7 +65,7 @@ test('desktop Puter uses original hands and keeps activity badges outside the mo
   assert.match(css,/#pet-status\{[^}]*white-space:nowrap/);
 });
 test('desktop Puter stays still on first launch unless Wander was explicitly enabled',()=>{
-  const main=require('node:fs').readFileSync(require('node:path').join(__dirname,'desktop/main.cjs'),'utf8');
+  const main=require('node:fs').readFileSync(require('node:path').join(__dirname,'../desktop/main.cjs'),'utf8');
   assert.match(main,/walking=process\.argv\.includes\('--still'\)\?false:preferences\.walking===true/);
 });
 test('allowance panel sizes collapsed content and stays on screen',()=>{
@@ -112,10 +112,10 @@ test('repositioning across work areas refreshes bounds from retained content hei
     isDestroyed:()=>false,webContents:{send:(name,height)=>{if(name==='puter:panel-limit')limit=height;}}};
   const electron={app:{requestSingleInstanceLock:()=>true,setName:()=>{},on:()=>{},
     whenReady:()=>({then:()=>({catch:()=>{}})})},screen:{getDisplayMatching:()=>({workArea})}};
-  const context=vm.createContext({require:name=>name==='electron'?electron:name==='./physics.cjs'?require('./desktop/physics.cjs'):name==='./logic.cjs'?logic:require(name),
-    process:{env:{},argv:[]},__dirname:path.join(__dirname,'desktop'),
+  const context=vm.createContext({require:name=>name==='electron'?electron:name==='./physics.cjs'?require('../desktop/physics.cjs'):name==='./logic.cjs'?logic:require(name),
+    process:{env:{},argv:[]},__dirname:path.join(__dirname,'../desktop'),
     performance:{now:()=>clock+=200},setTimeout,clearTimeout,console});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'desktop/main.cjs'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../desktop/main.cjs'),'utf8'),context);
   context.fixturePet=pet;context.fixturePanel=panel;
   vm.runInContext('pet=fixturePet;panel=fixturePanel;resizePanel(980)',context);
   assert.equal(maximum,1160);
@@ -154,10 +154,10 @@ function resizeFixture(initialHeight=370){
   const electron={app:{requestSingleInstanceLock:()=>true,setName:()=>{},on:()=>{},
     whenReady:()=>({then:()=>({catch:()=>{}})})},
     screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1200}})}};
-  const context=vm.createContext({require:name=>name==='electron'?electron:name==='./physics.cjs'?require('./desktop/physics.cjs'):name==='./logic.cjs'?logic:require(name),
-    process:{env:{},argv:[]},__dirname:path.join(__dirname,'desktop'),performance:{now:()=>clock},
+  const context=vm.createContext({require:name=>name==='electron'?electron:name==='./physics.cjs'?require('../desktop/physics.cjs'):name==='./logic.cjs'?logic:require(name),
+    process:{env:{},argv:[]},__dirname:path.join(__dirname,'../desktop'),performance:{now:()=>clock},
     setTimeout:fn=>{pending.set(++nextTimer,fn);return nextTimer;},clearTimeout:id=>pending.delete(id),console});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'desktop/main.cjs'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../desktop/main.cjs'),'utf8'),context);
   context.fixturePet=pet;context.fixturePanel=panel;
   vm.runInContext('pet=fixturePet;panel=fixturePanel',context);
   return {mutations,pending,panel,
@@ -246,7 +246,7 @@ test('five-hour and weekly resets are tracked separately, with no alert on initi
 
 
 test('the dashboard and pet label by duration even when only the weekly allowance is reported',async()=>{
-  const {usageRows}=await import('./public/usage.mjs');
+  const {usageRows}=await import('../public/usage.mjs');
   const now=1770000000000;
   const data={connected:true,updatedAt:now,windows:[{windowDurationMins:10080,remaining:61,resetsAt:now/1000+86700}]};
   const rows=usageRows(data,now);
@@ -260,8 +260,8 @@ test('the dashboard and pet label by duration even when only the weekly allowanc
 });
 
 test('reset credits omit IDs, sort expiries, ignore spent credits and tick down independently',async()=>{
-  const {resetCredits}=await import('./queue.mjs');
-  const {resetSummary}=await import('./public/usage.mjs');
+  const {resetCredits}=await import('../src/queue.mjs');
+  const {resetSummary}=await import('../public/usage.mjs');
   const now=1770000000000;
   const credits=[120,10,60].map((mins,i)=>({id:'private',status:i===1?'used':'available',expiresAt:now/1000+mins*60}));
   const value=resetCredits({rateLimitResetCredits:{availableCount:2,credits}});
@@ -307,7 +307,7 @@ test('activity distinguishes recent desktop updates from confirmed running turns
 });
 
 test('command notifications distinguish a shell command from unrelated tools and expire',()=>{
-  const {commandStatus}=require('./desktop/commands.cjs');
+  const {commandStatus}=require('../desktop/commands.cjs');
   const line=payload=>JSON.stringify({timestamp:new Date(100000),payload});
   const start=line({type:'custom_tool_call',name:'exec',input:'await tools.exec_command({})'});
   const end=line({type:'item_completed',item:{type:'CommandExecution'}});
@@ -355,7 +355,7 @@ test('diagonal curiosity mirrors both tilts and ignores sleep as a direction',()
   assert.equal(look(0,0,'sleep'),'left');
 });
 test('throw rebounds inside the monitor and settles exactly on the taskbar',()=>{
-  const {velocity,advance}=require('./desktop/physics.cjs');
+  const {velocity,advance}=require('../desktop/physics.cjs');
   const samples=[{x:400,y:300,t:0},{x:200,y:100,t:80}];
   assert.deepEqual(velocity(samples,200),{vx:0,vy:0});
   const s={x:-900,y:240,width:150,height:150,...velocity(samples,80)};
@@ -370,7 +370,7 @@ test('throw rebounds inside the monitor and settles exactly on the taskbar',()=>
   assert.equal(result,'rest');assert.equal(s.y,650);
 });
 test('only sustained airtime cycles through the four flailing poses',()=>{
-  const {flightPhase}=require('./desktop/physics.cjs');
+  const {flightPhase}=require('../desktop/physics.cjs');
   const s={vy:500};
   assert.equal(flightPhase(s,'air',349),'fall');
   assert.deepEqual([350,455,560,665,770].map(t=>flightPhase(s,'air',t)),['flail0','flail1','flail2','flail3','flail0']);

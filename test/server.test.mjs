@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import * as queue from './queue.mjs';
-import * as visual from './public/puter-state.mjs';
+import * as queue from '../src/queue.mjs';
+import * as visual from '../public/puter-state.mjs';
 const {windows,canRun,makeJob,eligible,updateJob,canRetryBeforeSend,deliveryOutcome}=queue;
 const quota=(a=20,b=30)=>({rateLimits:{primary:{usedPercent:a,windowDurationMins:300,resetsAt:200},secondary:{usedPercent:b,windowDurationMins:10080,resetsAt:300}}});
 test('both windows must have allowance, missing is unknown',()=>{
@@ -105,7 +105,7 @@ test('Puter motion maps every visible status to an atlas clip and distinguishes 
   assert.deepEqual(clip({mood:'tired',activity:'sending'}),{name:'low',row:1,loop:true},'quota mood takes priority over activity');
 });
 test('Puter states use complete individual artwork with matching canvas dimensions',()=>{
-  const root=new URL('./public/',import.meta.url),server=readFileSync(new URL('./server.mjs',import.meta.url),'utf8');
+  const root=new URL('../public/',import.meta.url),server=readFileSync(new URL('../src/server.mjs',import.meta.url),'utf8');
   let dimensions;
   for(const file of ['puter.png','puter-tired.png','puter-resting.png']){
     const png=readFileSync(new URL(file,root));
@@ -116,7 +116,7 @@ test('Puter states use complete individual artwork with matching canvas dimensio
   }
 });
 test('main dashboard exposes the same character state previews',()=>{
-  const root=new URL('./public/',import.meta.url);
+  const root=new URL('../public/',import.meta.url);
   const html=readFileSync(new URL('index.html',root),'utf8');
   const app=readFileSync(new URL('app.js',root),'utf8');
   assert.match(html,/id="puter-state-preview"/);
@@ -134,14 +134,14 @@ test('main dashboard exposes the same character state previews',()=>{
   assert.match(css,/prefers-reduced-motion:reduce\)[^{]*\{[^}]*\.puter-stage/);
 });
 test('dashboard preview animates the original character artwork without hand overlays',()=>{
-  const root=new URL('./public/',import.meta.url),html=readFileSync(new URL('index.html',root),'utf8'),css=readFileSync(new URL('style.css',root),'utf8');
+  const root=new URL('../public/',import.meta.url),html=readFileSync(new URL('index.html',root),'utf8'),css=readFileSync(new URL('style.css',root),'utf8');
   const rig=visual.puterRigMarkup('/','hero');
   assert.doesNotMatch(rig,/puter-arm|puter-glove/);
   assert.match(css,/\.puter-stage\[data-mood="normal"\]\[data-activity="idle"\] \.puter-shell\{animation:puter-breathe/);
   for(const activity of ['queued','sending','completed','attention'])assert.match(css,new RegExp(`data-activity="${activity}"[^}]*\\.puter-shell`));
 });
 test('desktop pet renders activity labels and keeps motion optional',()=>{
-  const root=new URL('./desktop/',import.meta.url);
+  const root=new URL('../desktop/',import.meta.url);
   const html=readFileSync(new URL('index.html',root),'utf8');
   const css=readFileSync(new URL('style.css',root),'utf8');
   const renderer=readFileSync(new URL('renderer.js',root),'utf8');
@@ -165,7 +165,7 @@ test('desktop pet renders activity labels and keeps motion optional',()=>{
   assert.match(renderer,/document\.hidden/);
 });
 test('brand star is black and generated CRT favicon is linked from the app and manifest',()=>{
-  const root = new URL('./public/', import.meta.url);
+  const root = new URL('../public/', import.meta.url);
   const html = readFileSync(new URL('index.html', root), 'utf8');
   const css = readFileSync(new URL('style.css', root), 'utf8');
   const manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8'));
@@ -205,8 +205,8 @@ test('an ongoing writer conflict stops retrying after a short grace period and s
   assert.equal(retry.writerAttempts,0);
 });
 
-import {forecastCache,parseForecast} from './forecast.mjs';
-import {forecastLines} from './public/usage.mjs';
+import {forecastCache,parseForecast} from '../src/forecast.mjs';
+import {forecastLines} from '../public/usage.mjs';
 test('reset forecast keeps announced odds distinct from cadence and expires',async()=>{
   let now=Date.now(),calls=0;
   const o={scope:'global_or_new_banked',mode:'announced',updated_at:new Date(now).toISOString(),
@@ -237,7 +237,7 @@ test('forecast preserves a live announcement without a structured deadline',()=>
 });
 
 test('conversation ranking counts only tokens in the current allowance window',async()=>{
-  const {rankChatUsage}=await import('./chat-usage.mjs');
+  const {rankChatUsage}=await import('../src/chat-usage.mjs');
   const {mkdtemp,writeFile,rm}=await import('node:fs/promises');
   const {tmpdir}=await import('node:os');
   const {join}=await import('node:path');
