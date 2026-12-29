@@ -52,6 +52,7 @@ jobs:
           path: installers
           merge-multiple: true
       - name: Publish installers
-        run: gh release create "$GITHUB_REF_NAME" installers/* --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+
