@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Smiling CRT computer head">
+  <rect width="128" height="128" fill="#fff"/>
+  <path d="M25 22h78a13 13 0 0 1 13 13v57a13 13 0 0 1-13 13H25a13 13 0 0 1-13-13V35a13 13 0 0 1 13-13Z" fill="#fff" stroke="#111" stroke-width="6"/>
+  <path d="M28 33h72a7 7 0 0 1 7 7v46a7 7 0 0 1-7 7H28a7 7 0 0 1-7-7V40a7 7 0 0 1 7-7Z" fill="#fff" stroke="#111" stroke-width="3"/>
+  <circle cx="46" cy="57" r="5" fill="#111"/>
+  <circle cx="82" cy="57" r="5" fill="#111"/>
+  <path d="M43 71q21 25 42 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+  <path d="M55 111h18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+</svg>

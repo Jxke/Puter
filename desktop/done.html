@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<style>
+body{margin:0;overflow:hidden;color:white;font:13px/16px "Segoe UI",sans-serif;--w:90px;--dx:0px}
+article{position:absolute;box-sizing:border-box;background:#141414;border:1px solid #ffffff80;border-radius:60px;overflow:hidden;
+ left:calc(116px + var(--dx) - var(--w)/2);width:var(--w);height:21px;bottom:18px;
+ opacity:0;transition:width 365ms ease,height 365ms ease,left 365ms ease,opacity 80ms 300ms}
+.visible article{opacity:1;left:14px;width:204px;height:56px;bottom:18px;transition:all 465ms cubic-bezier(.2,1.28,.38,1),opacity 60ms}
+header,div{position:absolute;left:14px;width:174px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity 95ms,transform 130ms}
+header{top:10px;display:flex;align-items:center;gap:5px}
+svg{flex:none}
+strong{overflow:hidden;text-overflow:ellipsis}
+div{top:28px;color:#bbb}
+.visible header,.visible div{opacity:1;transform:none;transition:opacity 155ms 105ms,transform 250ms 105ms}
+.visible div{transition-delay:155ms}
+.reduced *{transition:none!important}
+</style>
+<article><header><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.7" fill="#00bc5d"/><path d="M4.3 7.2 6.4 9.2 9.8 4.9" fill="none" stroke="#103622" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong></header><div></div></article>
+<script src="./done.js"></script>
+

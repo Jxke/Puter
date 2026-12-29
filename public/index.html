@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f7"><title>Puter · your Codex companion</title><link rel="icon" type="image/png" href="/puter-favicon.png"><link rel="apple-touch-icon" href="/puter-favicon.png"><link rel="manifest" href="/manifest.json"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+<header><a href="/" class="wordmark">puter<span>✳︎</span></a><span class="tag">CODEX COMPANION</span><a class="pet-link" href="/pet" target="_blank">Little window ↗</a></header>
+<section id="pair" class="pair panel"><span class="eyebrow">A LITTLE HELPER, CLOSE BY</span><h1>Let's pair up.</h1><p>Use the pairing code from Puter on your computer. Your Codex login stays there.</p><form id="pair-form"><label for="code">Pairing code</label><input id="code" type="password" autocomplete="off" required placeholder="Paste your code"><button>Meet Puter ↗</button></form><p class="hint">Click Puter on your PC, choose Pair phone, then enter the code here. In Safari, use Share → Add to Home Screen for quicker access.</p><div id="pair-addresses" class="pair-addresses" hidden></div></section>
+<div id="dashboard" hidden>
+<section class="hero"><div><span class="eyebrow">A LITTLE SPACE TO THINK AHEAD</span><h1>Codex allowance</h1><p id="mood">Connecting to Codex…</p><span class="connection"><i id="dot"></i><span id="connection">Connecting</span></span></div><div class="creature" aria-label="Puter, your CRT companion"><span id="hero-puter-stage" class="puter-stage"><span id="hero-art-mount"></span></span></div></section>
+<div class="compact-line"><strong id="pet-summary">Checking allowance…</strong><a href="/" target="_blank">Full dashboard ↗</a></div>
+<section class="meters" id="meters" aria-label="Remaining allowance"></section>
+<section id="credits"></section>
+<div class="subline"><span id="updated">Waiting for first refresh</span><button id="refresh" class="text-button">Refresh ↻</button></div>
+<section id="puter-state-preview" class="puter-state-preview" aria-labelledby="puter-state-title"><div><h2 id="puter-state-title">Puter, in every state</h2><p id="puter-preview-status" aria-live="polite">Live allowance and activity</p></div><div id="puter-state-controls" role="group" aria-label="Preview Puter states"><button type="button" data-preview-state="live" aria-pressed="true">Live</button><button type="button" data-preview-state="Idle" aria-pressed="false">Idle</button><button type="button" data-preview-state="Low allowance" aria-pressed="false">Low</button><button type="button" data-preview-state="Resting" aria-pressed="false">Resting</button><button type="button" data-preview-state="Queued" aria-pressed="false">Queued</button><button type="button" data-preview-state="Sending" aria-pressed="false">Sending</button><button type="button" data-preview-state="Completed" aria-pressed="false">Done</button><button type="button" data-preview-state="Needs attention" aria-pressed="false">Needs attention</button></div></section>
+<section class="panel" id="settings">
+<h2>Desktop settings</h2>
+<label><input type="checkbox" id="chat-alerts"> Alert me when any conversation finishes</label>
+<label><input type="checkbox" id="wander"> Let Puter wander</label>
+</section>
+<footer><span>Puter stays with your PC. Your phone is the remote.</span><button class="text-button" id="phone">Connect a phone ↗</button><button class="text-button" id="unpair">Unpair</button></footer><div id="phone-info" class="panel" hidden></div>
+</div><div id="notice" role="status" aria-live="polite"></div>
+</main><script type="module" src="/app.js"></script></body></html>
