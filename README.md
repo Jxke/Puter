@@ -11,7 +11,7 @@ Sign in to Codex on the same computer before launching Puter. If Puter cannot fi
 | Platform | Download from Releases |
 | --- | --- |
 | Windows 64-bit | Run the `.exe` installer, then launch Puter from the desktop or Start menu. |
-| macOS | Open the `.dmg` for Apple silicon (`arm64`) or Intel (`x64`), drag Puter to Applications, then open it. |
+| macOS (Apple silicon) | Open the `arm64.dmg`, drag Puter to Applications, then open it. |
 
 These builds are unsigned. Windows SmartScreen and macOS Gatekeeper may require approval. Only open installers you obtained from this repository.
 
@@ -40,3 +40,4 @@ Run `npm run dist:win` on Windows or `npm run dist:mac` on macOS to build instal
 ## Local data
 
 Puter connects to your local, signed-in Codex app server. Its dashboard listens on port 4783 and requires a pairing code. Use phone pairing on trusted networks. Set `MOTE_HOST=127.0.0.1` before launching Puter for PC-only access. Development data lives in `.local/`. Installed builds use the OS application data directory.
+
