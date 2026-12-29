@@ -1,6 +1,7 @@
+$puterRepo = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = 'Stop'
-$puterRoot = $PSScriptRoot
-$puterLauncher = Join-Path $puterRoot 'Start-Puter.ps1'
+$puterRoot = $puterRepo
+$puterLauncher = Join-Path $puterRoot 'scripts\Start-Puter.ps1'
 $puterIcon = Join-Path $puterRoot 'public\puter-app.ico'
 $puterDesktop = [Environment]::GetFolderPath('Desktop')
 $puterLinkPath = Join-Path $puterDesktop 'Puter.lnk'

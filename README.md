@@ -1,37 +1,42 @@
-# Puter
+![Puter — a desktop companion for Codex](docs/header.png)
 
-![Puter, a smiling CRT desktop companion](public/puter.png)
+[Download Puter](https://github.com/Jxke/Puter/releases) · [Build from source](#build-from-source)
 
-Puter is a Windows desktop companion for Codex. Click the pet to see remaining allowance, reset times, and the conversations using the most tokens in the current window. Drag and release to fling it.
+Puter puts Codex allowance, reset forecasts, and conversation usage next to a little CRT pet on your desktop. Click to check your allowance. Drag and release to fling him.
+
+## Install
+
+Sign in to Codex on the same computer before launching Puter. If Puter cannot find Codex, install the Codex CLI and sign in there, or launch Puter with `CODEX_BIN` set to the full path of your Codex executable.
+
+| Platform | Download from Releases |
+| --- | --- |
+| Windows 64-bit | Run the `.exe` installer, then launch Puter from the desktop or Start menu. |
+| macOS | Open the `.dmg` for Apple silicon (`arm64`) or Intel (`x64`), drag Puter to Applications, then open it. |
+
+These builds are unsigned. Windows SmartScreen and macOS Gatekeeper may require approval. Only open installers you obtained from this repository.
 
 ![Puter's allowance panel](docs/allowance.png)
 
-## Install on Windows
-
-1. Install [Node.js 22.12 or newer](https://nodejs.org/) and sign in to Codex on this PC.
-2. Clone this repository or download and extract the source ZIP.
-3. Open PowerShell in the extracted folder and run:
-
-   ```powershell
-   .\Install-Puter.ps1 -Launch
-   ```
-
-4. Use the **Puter** desktop shortcut to launch it again. Keep the extracted folder in place because the shortcut points to it.
-
-The PowerShell installer installs Electron and creates the shortcut. You can also launch from the source folder with `./Start-Puter.ps1`.
-
 ## Using Puter
 
-- **Click** Puter to open the allowance panel. The forecast icon refreshes the third-party reset signal.
-- **Right-click** Puter or its tray icon for Dashboard & settings, avatar options, motion settings, and Quit.
-- **Open Dashboard & settings** to change completion alerts, toggle wandering, or pair a phone on your Wi-Fi.
+- Click Puter to see your remaining allowance. The reset signal refresh icon fetches the latest forecast from [codex-reset.com](https://codex-reset.com/).
+- Right-click Puter or its notification area or menu bar icon for **Dashboard & settings**, avatar and motion controls, and **Quit**.
+- The dashboard has completion alerts, wandering, and phone pairing on the same Wi-Fi.
 
-Conversation percentages are shares of the tokens measured in local Codex logs during the current allowance window. Codex reports official allowance at the account level. The reset signal is a third-party forecast from [codex-reset.com](https://codex-reset.com/).
+Conversation percentages show each chat's share of tokens measured in local logs during the active allowance window. Codex reports official allowance at the account level.
+
+## Build from source
+
+Install Node.js 22.12 or newer, then run:
+
+```sh
+npm ci
+npm test
+npm run desktop
+```
+
+Run `npm run dist:win` on Windows or `npm run dist:mac` on macOS to build installers in `dist/`. Windows helper scripts, including the source installer and shortcut creator, live in [scripts/](scripts/).
 
 ## Local data
 
-Puter connects to the signed-in Codex app server on your PC. Its web dashboard runs on port 4783 and requires the local pairing code. Use phone pairing on trusted networks. To bind the dashboard to this PC only, set `MOTE_HOST` to `127.0.0.1` before starting Puter. Keep the `.local` folder private.
-
-## Development
-
-Run `npm.cmd test` from the repository root.
+Puter connects to your local, signed-in Codex app server. Its dashboard listens on port 4783 and requires a pairing code. Use phone pairing on trusted networks. Set `MOTE_HOST=127.0.0.1` before launching Puter for PC-only access. Development data lives in `.local/`. Installed builds use the OS application data directory.

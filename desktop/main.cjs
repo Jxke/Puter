@@ -4,7 +4,7 @@ const {readFileSync,existsSync,mkdirSync,writeFileSync}=require('node:fs');
 const path=require('node:path');
 const {clampPosition,petArea,panelHeight,interpolatePanelHeight}=require('./logic.cjs');
 const root=path.resolve(__dirname,'..');
-const local=process.env.MOTE_DATA_DIR||path.join(root,'.local');
+const local=process.env.MOTE_DATA_DIR||(app.isPackaged?app.getPath('userData'):path.join(root,'.local'));
 const settingsFile=path.join(local,'desktop-settings.json');
 let preferences={};try{preferences=JSON.parse(readFileSync(settingsFile,'utf8'));}catch{}
 function savePreferences(){mkdirSync(local,{recursive:true});writeFileSync(settingsFile,JSON.stringify({...preferences,walking,motionEnabled,reducedMotion},null,2));}
@@ -26,7 +26,7 @@ async function api(route,body){
 }
 async function ensureService(){
   try{await api('state');return;}catch{}
-  serviceProcess=spawn(process.execPath,[path.join(root,'server.mjs')],{env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},windowsHide:true,stdio:'ignore',detached:false});
+  serviceProcess=spawn(process.execPath,[path.join(root,'server.mjs')],{env:{...process.env,MOTE_DATA_DIR:local,ELECTRON_RUN_AS_NODE:'1'},windowsHide:true,stdio:'ignore',detached:false});
   serviceProcess.on('error',e=>console.error(e.message));
   for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,200));try{await api('state');return;}catch{}}
   throw new Error('Could not start the local Codex service. Check whether port 4783 is in use.');
@@ -194,7 +194,8 @@ function menu(){
   buildMenu().popup({window:pet,callback:()=>{menuOpen=false;}});
 }
 function createTray(){
-  tray=new Tray(path.join(root,'public','puter-app.ico'));
+  tray=new Tray(path.join(root,'public',process.platform==='darwin'?'puter-favicon.png':'puter-app.ico'));
+  if(process.platform==='darwin')tray.setImage(require('electron').nativeImage.createFromPath(path.join(root,'public','puter-favicon.png')).resize({width:18,height:18}));
   tray.setToolTip('Puter · Codex allowance');
   tray.on('click',toggle);
   tray.on('right-click',()=>{
@@ -271,6 +272,7 @@ app.whenReady().then(async()=>{
   await panel.loadFile(path.join(__dirname,'index.html'),{query:{view:'panel'}});
   pet.setTitle('Puter — desktop pet');panel.setTitle('Puter — allowance & prompts');
   createTray();
+  if(process.platform==='darwin')app.dock?.hide();
   panel.setIgnoreMouseEvents(true);
   pet.webContents.send('puter:panel-cover',true);
   showPet();

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { existsSync,readdirSync,statSync } from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { EventEmitter } from 'node:events';
 
 export class Bridge extends EventEmitter {
@@ -10,7 +11,13 @@ export class Bridge extends EventEmitter {
     const entry = process.env.CODEX_JS || path.join(process.env.APPDATA || '', 'npm/node_modules/@openai/codex/bin/codex.js');
     const desktopDir=path.join(process.env.LOCALAPPDATA||'', 'OpenAI/Codex/bin');
     const bundled=existsSync(desktopDir)?readdirSync(desktopDir).map(d=>path.join(desktopDir,d,'codex.exe')).filter(p=>existsSync(p)).sort((a,b)=>statSync(b).mtimeMs-statSync(a).mtimeMs)[0]:null;
-    const executable=process.env.CODEX_BIN||(!process.env.CODEX_JS&&bundled);
+    const macBin=process.platform==='darwin'&&[
+      '/Applications/Codex.app/Contents/Resources/codex',
+      '/Applications/ChatGPT.app/Contents/Resources/codex',
+      path.join(os.homedir(),'Applications/Codex.app/Contents/Resources/codex'),
+      '/opt/homebrew/bin/codex','/usr/local/bin/codex',path.join(os.homedir(),'.local/bin/codex')
+    ].find(file=>existsSync(file));
+    const executable=process.env.CODEX_BIN||(!process.env.CODEX_JS&&(bundled||macBin));
     this.child = executable ? spawn(executable,['app-server'],{windowsHide:true,stdio:['pipe','pipe','pipe']}) : existsSync(entry) ? spawn(process.execPath, [entry, 'app-server'], { windowsHide:true, stdio:['pipe','pipe','pipe'] }) : spawn('codex', ['app-server'], { windowsHide:true, stdio:['pipe','pipe','pipe'] });
     this.child.stderr.on('data', () => {});
     this.child.on('error', e => this.disconnect(e.message));

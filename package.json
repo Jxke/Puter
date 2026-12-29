@@ -5,15 +5,58 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test.mjs desktop.test.cjs",
-    "desktop": "electron desktop/main.cjs"
+    "desktop": "electron desktop/main.cjs",
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
-    "electron": "^44.9.0"
+    "electron": "^44.9.0",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
+  },
+  "version": "0.1.0",
+  "description": "A desktop companion for Codex",
+  "author": "Jake Tan",
+  "main": "desktop/main.cjs",
+  "build": {
+    "appId": "com.jxke.Puter",
+    "productName": "Puter",
+    "asar": false,
+    "files": [
+      "desktop/**/*",
+      "public/**/*",
+      "server.mjs",
+      "bridge.mjs",
+      "forecast.mjs",
+      "chat-usage.mjs",
+      "queue.mjs",
+      "package.json"
+    ],
+    "win": {
+      "icon": "public/puter-app.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "identity": null,
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "artifactName": "Puter-${version}-${os}-${arch}.${ext}"
   }
 }
