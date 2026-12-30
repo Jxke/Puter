@@ -377,3 +377,61 @@ test('only sustained airtime cycles through the four flailing poses',()=>{
   assert.equal(flightPhase(s,'rest',800),'land');
   assert.equal(flightPhase(s,'bounce',800),'fall');
 });
+
+test('custom avatars map sixteen clockwise directions and respect gesture priorities',async()=>{
+  const {customPose}=await import('../desktop/sprites.js');
+  for(let i=0;i<16;i++)assert.deepEqual(customPose({},i,true),[9+Math.floor(i/8),i%8]);
+  assert.deepEqual(customPose({},0,false),[0]);
+  assert.deepEqual(customPose({gesture:'held'},4,true),[4,2]);
+  assert.deepEqual(customPose({flight:'left-land'},4,true),[4,4]);
+  assert.deepEqual(customPose({motion:'off',walking:'true'},0,true),[0,0]);
+  assert.deepEqual(customPose({working:'true'},'',true),[7]);
+  assert.deepEqual(customPose({activity:'completed'},'',true),[8]);
+});
+test('avatar studio checks required cells, legacy layout and alpha',async()=>{
+  const {inspectPixels,states,brief}=await import('../desktop/sprites.js');
+  const pixels=new Uint8ClampedArray(1536*2288*4);
+  assert.throws(()=>inspectPixels(pixels,1872),/Idle frame 1 is empty/);
+  for(let i=3;i<pixels.length;i+=8)pixels[i]=255;
+  pixels.fill(0,1536*1872*4);
+  inspectPixels(pixels,1872);
+  assert.throws(()=>inspectPixels(pixels,2288),/Look frame 1/);
+  pixels.fill(255);
+  assert.throws(()=>inspectPixels(pixels,2288),/transparent/);
+  assert.equal(states.reduce((sum,s)=>sum+s[1],0),73);
+  assert.match(brief('an owl'),/an owl[\s\S]*chibi/);
+});
+
+test('avatar brief fixes the proportions, mirrored stride and desktop comparison',async()=>{
+  const {brief}=await import('../desktop/sprites.js');
+  const prompt=brief('a little tree');
+  for(const phrase of ['crown-to-chin','sole line','Mirror each finished cell','idle → left → idle → right','150 × 150','14 unused cells']){
+    assert.ok(prompt.includes(phrase),phrase);
+  }
+});
+
+test('registration matches two differently padded sheets and keeps the same scale in flight',async()=>{
+  const {inspectPixels,paintPose}=await import('../desktop/sprites.js');
+  for(const [head,sole,apex] of [[51,181,19],[44,204,13]]){
+    const pixels=new Uint8ClampedArray(1536*1872*4);
+    function fill(col,row,start,end){
+      for(let y=start;y<end;y++){
+        const offset=((208*row+y)*1536+col*192+40)*4;
+        pixels.fill(255,offset,offset+112*4);
+      }
+    }
+    fill(0,0,head,sole);
+    fill(2,4,apex,sole-(head-apex));
+    const layout=inspectPixels(pixels,1872,false);
+    const scale=layout.height/208;
+    assert.ok(Math.abs(layout.y+sole*scale-148)<0.001);
+    assert.ok(Math.abs(layout.y+head*scale-49)<0.001);
+    assert.ok(layout.y+apex*scale>0);
+    const draws=[];
+    const ctx={canvas:{width:300,height:300},save(){},scale(){},restore(){},clearRect(){},drawImage(...args){draws.push(args);}};
+    paintPose(ctx,null,layout,0,0);
+    paintPose(ctx,null,layout,4,2);
+    assert.deepEqual(draws[0].slice(5),draws[1].slice(5));
+    assert.deepEqual(draws[1].slice(1,5),[384,832,192,208]);
+  }
+});

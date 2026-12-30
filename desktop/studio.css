@@ -1,0 +1,44 @@
+@font-face{font-family:Areal;src:url(../public/fonts/Areal.woff2)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 30px;color:#fafafa;background:#161616;font:14px Areal,Arial,sans-serif;max-width:940px}
+header,.line{display:flex;align-items:center;gap:12px}
+header{margin-bottom:20px;color:#aaa;font-size:16px}
+header img{object-fit:contain;margin-right:-5px}
+#import{margin-left:auto;font-size:14px}
+b{font-size:27px;color:white;letter-spacing:-1px}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:30px}
+section{min-width:0}
+button,select,textarea,input{background:#242424;color:inherit;border:1px solid #414141;border-radius:10px;font:inherit;padding:10px 12px;cursor:pointer}
+button:hover,select:hover{background:#353535}
+button:disabled{opacity:.48;cursor:default}
+select{flex:1;min-width:0;text-overflow:ellipsis}
+.line{gap:7px}
+#stage{margin:12px 0;border-radius:16px;background:radial-gradient(#393939 1px,transparent 1px) 0 0/15px 15px,#202020}
+.poses,.controls{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#ddd}
+.poses{border-bottom:1px solid #6a6a6a}
+figure{margin:0;text-align:center}
+figcaption{padding-top:12px;color:#bbb;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+canvas{display:block;width:150px;height:150px}
+.controls{padding:9px 12px}
+.controls button{padding:5px 10px}
+output{margin-right:auto;font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+nav button{font-size:12px;padding:8px 0}
+.primary,button[aria-pressed=true]{background:#fafafa;color:#171717;font-weight:bold}
+.primary:hover,button[aria-pressed=true]:hover{background:#ddd}
+.primary,#save,textarea{width:100%;margin-top:10px}
+textarea{cursor:text;resize:vertical;min-height:76px;margin:0;line-height:1.45}
+h1{margin:4px 0 8px;font-size:23px;letter-spacing:-.6px}
+p,footer{color:#bbb;line-height:1.5;margin:8px 0 14px}
+footer{margin:14px 0;color:#fff}
+summary{cursor:pointer;color:#ccc;font-size:13px}
+#chat{background:none;border:0;text-decoration:underline;padding:0;color:white}
+dialog{background:#1b1b1b;color:white;border:1px solid #444;border-radius:18px;width:360px;padding:23px;overflow-wrap:anywhere}
+dialog::backdrop{background:#000a}
+dialog .line{justify-content:flex-end;margin-top:20px}
+dialog .primary{margin:0;width:auto}
+h2{font-size:19px;margin:0}
+input{width:100%;margin-top:8px;cursor:text}
+#problem,#delete:hover{color:#ffb4ad}
+#problem:empty{display:none}
+@media(max-height:550px){body{padding-block:14px}header{margin-bottom:14px}footer{margin-top:9px}}

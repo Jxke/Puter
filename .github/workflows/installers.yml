@@ -34,6 +34,30 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run ${{ matrix.command }}
+      - name: Verify installers and bundled Thor skin
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdirSync, readFileSync, statSync } from 'node:fs';
+          const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const windows = process.platform === 'win32';
+          const targets = windows ? ['win-x64.exe'] : ['mac-arm64.dmg', 'mac-x64.dmg'];
+          for (const target of targets) {
+            const file = `dist/Puter-${version}-${target}`;
+            if (!statSync(file).size) throw Error(`Empty installer: ${file}`);
+          }
+          const apps = readdirSync('dist', { withFileTypes: true })
+            .filter(entry => entry.isDirectory() && (windows ? entry.name === 'win-unpacked' : /^mac(-arm64|-x64)?$/.test(entry.name)));
+          if (apps.length !== targets.length) throw Error('Missing unpacked app');
+          const skin = readFileSync('desktop/skins/Thor.png');
+          for (const { name } of apps) {
+            const resources = windows ? 'resources' : 'Puter.app/Contents/Resources';
+            const dir = `dist/${name}/${resources}/app`;
+            if (!readFileSync(`${dir}/desktop/skins/Thor.png`).equals(skin)) throw Error('Incorrect Thor sheet');
+            for (const file of ['desktop/studio.html', 'desktop/studio.js', 'src/server.mjs']) statSync(`${dir}/${file}`);
+            console.log('Verified', dir);
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: puter-${{ matrix.platform }}

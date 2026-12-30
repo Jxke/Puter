@@ -18,7 +18,13 @@ if(!app.requestSingleInstanceLock())app.quit();
 else{
 app.setName('Puter');
 if(process.platform==='win32')app.setAppUserModelId('com.jxke.Puter');
-app.on('second-instance',()=>{if(tray)showPet();});
+let studioRequested=process.argv.includes('--studio');
+app.on('second-instance',(_event,argv)=>{
+  if(argv.includes('--studio')){
+    if(companion.openStudio)companion.openStudio();
+    else studioRequested=true;
+  }else if(tray)showPet();
+});
 async function api(route,body){
   const token=readFileSync(path.join(local,'pairing-code'),'utf8').trim();
   const r=await fetch(origin+'/api/'+route,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(50000)});
@@ -282,6 +288,7 @@ app.whenReady().then(async()=>{
     flags:()=>({walking,reducedMotion,systemReducedMotion,motionEnabled,hovered:hovered||menuOpen||previewMode||process.argv.includes('--still'),dragging:Boolean(dragStart||flight)}),
     notifyDone,show:showPanel,panelOpen:()=>panelMode==='expanded'
   });
+  if(studioRequested)companion.openStudio();
   async function syncDashboardSettings(){
     try{
       const controls=await api('settings');

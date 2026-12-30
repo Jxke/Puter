@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'">
+<title>Puter · Avatar Studio</title><link rel="icon" href="../public/puter-app.ico"><link rel="stylesheet" href="studio.css"></head>
+<body>
+<header><img src="../public/puter-app.ico" width="34" height="34" alt=""><b>puter</b><span>Avatar Studio</span><button id="import">Import sheet</button></header>
+<main>
+<section>
+<div class="line"><select id="library" aria-label="Avatar"></select>
+<button id="rename" hidden>Rename</button><button id="delete" hidden>Delete</button></div>
+<div id="stage">
+<div class="poses">
+<figure id="reference" hidden><figcaption>Puter</figcaption><canvas width="300" height="300"></canvas></figure>
+<figure><figcaption id="caption">Puter</figcaption><canvas id="pose" width="300" height="300"></canvas></figure>
+</div>
+<div class="controls"><output></output><button id="step" title="Pause and advance one frame">Next frame</button><button id="pause">Pause</button></div>
+</div>
+<nav aria-label="Preview animation"></nav>
+<button class="primary" id="apply" disabled>Use avatar</button>
+</section>
+<section>
+<h1>Make a chibi pet</h1>
+<p>Describe your character. Puter adds the chibi style, body proportions and animation checks.</p>
+<textarea aria-label="Character idea" maxlength="600" placeholder="A tiny cloud carrying a satchel"></textarea>
+<button id="copy" class="primary">Copy ChatGPT prompt</button>
+<button id="save">Save Puter reference PNG ↓</button>
+<p>Attach the PNG in <button id="chat">ChatGPT ↗</button> and paste the prompt. Approve the idle pose, then import the finished sheet to compare it with Puter.</p>
+<details><summary>Sheet format &amp; special poses</summary><p>Transparent PNG or WebP up to 20 MiB. Use 8 columns of 192 × 208 pixels. Nine rows cover 57 frames. Two extra rows add 16 looks. Held and airborne pets use jump frames. Rest uses still idle, low allowance uses waiting. CRT effects stay with the original.</p></details>
+</section>
+</main><footer role="status"></footer>
+<dialog aria-labelledby="dialog-title">
+<form>
+<h2 id="dialog-title"></h2>
+<p id="description"></p>
+<label>Avatar name<input id="name" required maxlength="240" autocomplete="off"></label>
+<p role="alert" id="problem"></p>
+<div class="line"><button type="button" id="cancel">Cancel</button><button class="primary" id="confirm"></button></div>
+</form>
+</dialog>
+<script type="module" src="studio.js"></script></body></html>

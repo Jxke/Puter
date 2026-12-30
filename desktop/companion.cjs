@@ -1,4 +1,4 @@
-const {Notification,dialog,screen,powerMonitor}=require('electron');
+const {Notification,screen,powerMonitor}=require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
 const {canWander,clampPosition,lookDirection,nearPointer,observeResets,petArea}=require('./logic.cjs');
@@ -17,7 +17,10 @@ function readDimensions(bytes){
 module.exports=function companion({pet,panel,local,api,preferences,save,flags,show,notifyDone,panelOpen=()=>panel.isVisible()}){
   const folder=path.join(local,'avatars');
   fs.mkdirSync(folder,{recursive:true});
-  const sheets=()=>fs.readdirSync(folder).filter(f=>/\.(png|webp)$/i.test(f));
+  try{require('./library.cjs').installThor(folder,preferences,save);}
+  catch(error){console.warn('Could not install Thor:',error.message);}
+  const sheets=()=>fs.readdirSync(folder,{withFileTypes:true})
+    .filter(entry=>entry.isFile()&&/\.(png|webp)$/i.test(entry.name)).map(entry=>entry.name);
   function choose(file){
     let data=null;
     if(file){
@@ -28,27 +31,14 @@ module.exports=function companion({pet,panel,local,api,preferences,save,flags,sh
     }
     preferences.avatar=file;save();pet.webContents.send('puter:avatar',data);
   }
-  async function importAvatar(){
-    const {filePaths}=await dialog.showOpenDialog(pet,{title:'Import ChatGPT pet sheet',filters:[{name:'ChatGPT pet · PNG or WebP',extensions:['png','webp']}]});
-    if(!filePaths.length)return;
-    try{
-      const file=filePaths[0];
-      if(fs.statSync(file).size>20*1024*1024)throw Error('Choose a file up to 20 MB.');
-      const bytes=fs.readFileSync(file);
-      const dimensions=readDimensions(bytes);
-      if(dimensions[0]!==1536||![1872,2288].includes(dimensions[1]))throw Error('Expected 1536 × 1872 or 1536 × 2288 pixels.');
-      const name=path.basename(file);
-      if(!/\.(webp|png)$/i.test(name))throw Error('Choose PNG or WebP.');
-      fs.copyFileSync(file,path.join(folder,name),fs.constants.COPYFILE_EXCL);
-      choose(name);
-    }catch(e){dialog.showErrorBox('Could not add this avatar',e.code==='EEXIST'?'That filename already exists. Rename the sheet first.':e.message);}
-  }
-  if(preferences.avatar&&sheets().includes(preferences.avatar))choose(preferences.avatar);
+  const openStudio=require("./studio.cjs")({folder,choose,sheets,preferences,readDimensions});
+  if(preferences.avatar)choose(sheets().includes(preferences.avatar)?preferences.avatar:null);
   const checkbox=(label,key)=>({label,type:'checkbox',checked:preferences[key]!==false,click:item=>{preferences[key]=item.checked;save();}});
   const items=()=>[
+    {label:'Avatar Studio…',click:openStudio},
     {label:'Avatar',submenu:[{label:'Puter · original CRT',type:'radio',checked:!preferences.avatar,click:()=>choose(null)},
       ...sheets().map(file=>({label:path.parse(file).name.replaceAll('&','&&'),type:'radio',checked:file===preferences.avatar,click:()=>choose(file)})),
-      {type:'separator'},{label:'Import pet sheet…',click:importAvatar}]},
+      {type:'separator'},{label:'Import pet sheet…',click:openStudio}]},
     checkbox('Reset notifications','resets'),
     {label:'Preview completion wave',click:()=>{pet.showInactive();celebrate('Design review');notifyDone('Design review','The updated layout is ready for review. All checks passed.');}},
   ];
@@ -123,7 +113,7 @@ module.exports=function companion({pet,panel,local,api,preferences,save,flags,sh
     const key=active?String(dir):'stop';
     if(key!==lastWalk){lastWalk=key;pet.webContents.send('puter:walk',active,dir);}
   }
-  let pose='',nearSince=null,checkedAt=0,idleSeconds=0;
+  let lastAvatar=null,gaze=null,pose='',nearSince=null,checkedAt=0,idleSeconds=0;
   function updatePose(f,now,near,b,pointer){
     if(now>=checkedAt){
       idleSeconds=powerMonitor.getSystemIdleTime();
@@ -134,10 +124,14 @@ module.exports=function companion({pet,panel,local,api,preferences,save,flags,sh
     else nearSince??=now;
     const sleep=idleSeconds>=180&&!activity.length;
     const next=!enabled?'':sleep?'sleep':nearSince!==null&&now-nearSince>=450?lookDirection(b,pointer,pose):'';
-    if(next!==pose){
+    const sector=next&&next!=='sleep'&&preferences.avatar?
+      (Math.round(Math.atan2(pointer.x-b.x-b.width*.5,b.y+b.height*.5-pointer.y)*8/Math.PI)+16)%16:null;
+    if(next!==pose||sector!==gaze||lastAvatar!==preferences.avatar){
+      lastAvatar=preferences.avatar;
+      gaze=sector;
       if(pose==='sleep')walkAt=now+2500;
       pose=next;
-      pet.webContents.send('puter:idle-pose',pose);
+      pet.webContents.send('puter:idle-pose',gaze??pose);
     }
   }
   function move(){
@@ -169,5 +163,5 @@ module.exports=function companion({pet,panel,local,api,preferences,save,flags,sh
   }
   function loop(){if(!pet.isDestroyed())setTimeout(loop,move()).unref();}
   loop();
-  return {items,recent,watch,celebrate,get activity(){return activity;}};
+  return {openStudio,items,recent,watch,celebrate,get activity(){return activity;}};
 };

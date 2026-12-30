@@ -1,7 +1,8 @@
+import {states,customPose,measureSheet,paintPose} from './sprites.js';
 // Use source rectangles so downscaling cannot sample the next pose.
 export function mountAvatar(pet,canvas,api){
   const context=canvas.getContext('2d');
-  const frames=[6,8,8,4,5,8,6,6,6];
+
   // Bundled CRT frames are already registered in transparent 192 × 208 cells.
   const flail=new Image();
   flail.src='../public/puter-flail.png';
@@ -22,6 +23,7 @@ export function mountAvatar(pet,canvas,api){
   };
   api.onIdlePose(value=>{
     pose=value;
+    if(typeof pose==='number')sequence='';
     peeked=false;
     if(sequence==='curious'){
       if(!pose||pose==='sleep')sequence='';
@@ -31,7 +33,7 @@ export function mountAvatar(pet,canvas,api){
   });
   let ready=false;
   original.decode().then(()=>{ready=true;draw();}).catch(()=>console.warn('Using fallback CRT'));
-  let image=null,token=0,timer,row=-1,frame=0;
+  let image=null,layout,token=0,timer,row=-1,frame=0;
   function draw(){
     clearTimeout(timer);
     if(document.hidden)return;
@@ -39,7 +41,19 @@ export function mountAvatar(pet,canvas,api){
     const still=d.motion==='off';
     const heldPose=d.gesture==='held'||d.gesture==='dragging';
     const grabbing=heldPose||d.gesture==='press';
-    if(!still&&grabbing&&!image&&ready&&d.mood==='normal'){
+    if(image){
+      const [target,fixed]=customPose(d,pose,image.height===2288);
+      canvas.hidden=false;d.custom='true';canvas.classList.remove('original');
+      sequence='';
+      if(row!==target||fixed!==undefined){row=target;frame=0;}
+      paintPose(context,image,layout,row,fixed??frame);
+      if(fixed===undefined){
+        frame=(frame+1)%states[row][1];
+        timer=setTimeout(draw,states[row][2]);
+      }
+      return;
+    }
+    if(!still&&grabbing&&ready&&d.mood==='normal'){
       canvas.hidden=false;pet.dataset.custom='true';canvas.classList.add('original');
       sequence='';row=-1;
       context.clearRect(0,0,192,208);
@@ -47,7 +61,7 @@ export function mountAvatar(pet,canvas,api){
       else context.drawImage(original,0,0,192,208,0,0,192,208);
       return;
     }
-    if(!still&&d.flight&&!image&&ready&&d.mood==='normal'){
+    if(!still&&d.flight&&ready&&d.mood==='normal'){
       const [side,phase]=d.flight.split('-');
       const index={rise:1,float:2,fall:3,land:4}[phase];
       canvas.hidden=false;pet.dataset.custom='true';canvas.classList.add('original');
@@ -67,13 +81,13 @@ export function mountAvatar(pet,canvas,api){
       return;
     }
     const next=still||grabbing?0:d.celebrate==='jump'?4:d.celebrate==='wave'?3:d.walking==='true'?(d.walkDirection==='left'?2:1):
-      ({queued:6,sending:7,attention:5,completed:4}[d.activity]??(image&&d.hover==='true'?3:0));
-    const useOriginal=!image&&ready&&(d.mood==='normal'||!!d.celebrate);
-    const showCanvas=Boolean(image||useOriginal);
+      ({queued:6,sending:7,attention:5,completed:4}[d.activity]??0);
+    const useOriginal=ready&&(d.mood==='normal'||!!d.celebrate);
+    const showCanvas=Boolean(useOriginal);
     canvas.hidden=!showCanvas;
     pet.dataset.custom=String(showCanvas);
     canvas.classList.toggle('original',Boolean(useOriginal));
-    const eligible=useOriginal&&idleReady&&!still&&next===0&&!grabbing&&d.preview!=='true';
+    const eligible=useOriginal&&idleReady&&typeof pose==='string'&&!still&&next===0&&!grabbing&&d.preview!=='true';
     if(!eligible)sequence='';
     else if(pose==='sleep'&&sequence!=='sleep'){
       sequence='sleep';step=0;
@@ -105,12 +119,13 @@ export function mountAvatar(pet,canvas,api){
     if(!showCanvas){row=-1;return;}
     if(next!==row||still){row=next;frame=0;}
     context.clearRect(0,0,192,208);
-    context.drawImage(image||original,192*frame,208*row,192,208,0,0,192,208);
-    frame=(frame+1)%frames[row];
-    if(!still)timer=setTimeout(draw,useOriginal&&row===0?(frame===0?2750:frame===4?90:155):[235,105,105,160,145,180,220,135,160][row]);
+    context.drawImage(original,192*frame,208*row,192,208,0,0,192,208);
+    frame=(frame+1)%states[row][1];
+    if(!still)timer=setTimeout(draw,useOriginal&&row===0?(frame===0?2750:frame===4?90:155):states[row][2]);
   }
   api.onAvatar(async source=>{
     const current=++token;
+    pose='';sequence='';
     let next=null;
     if(source){
       next=new Image();
@@ -119,11 +134,15 @@ export function mountAvatar(pet,canvas,api){
       if(next?.width!==1536||![1872,2288].includes(next.height))next=null;
     }
     if(token!==current)return;
-    image=next;row=-1;
+    // Existing library sheets may predate strict import validation.
+    layout=next?measureSheet(next,false):null;
+    canvas.width=next?300:192;
+    canvas.height=next?300:208;
+    image=next;row=-1;sequence='';
     draw();
   });
   new MutationObserver(changes=>{
     if(changes.some(c=>pet.getAttribute(c.attributeName)!==c.oldValue))draw();
-  }).observe(pet,{attributeOldValue:true,attributeFilter:['data-gesture','data-flight','data-preview','data-celebrate','data-motion','data-walking','data-walk-direction','data-activity','data-hover','data-mood']});
+  }).observe(pet,{attributeOldValue:true,attributeFilter:['data-gesture','data-flight','data-preview','data-celebrate','data-motion','data-walking','data-walk-direction','data-activity','data-working','data-hover','data-mood']});
   document.addEventListener('visibilitychange',draw);
 }

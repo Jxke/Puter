@@ -107,7 +107,7 @@ html:has(body.panel-window),body.panel-window{height:auto;overflow:visible}
 
 #readout{position:absolute;z-index:4;top:13px;left:50%;transform:translateX(-50%);background:#141414;color:white;white-space:pre;max-width:148px;line-height:19px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px;border-radius:12px;pointer-events:none;border:1px solid #ffffff80}
 #pet[data-preview="true"] #readout,#pet[data-custom="true"] .pet-figure{display:none}
-#avatar{position:absolute;bottom:0;left:16px;width:118px;height:128px;pointer-events:none}
+#avatar{position:absolute;bottom:0;left:0;width:150px;height:150px;pointer-events:none}
 #pet[data-walking="true"][data-motion="on"] .puter-shell{animation:puter-step .52s ease-in-out infinite;transform-origin:75px 132px}
 @keyframes puter-step{0%,100%{transform:rotate(-1.5deg)}25%,75%{transform:translateY(-2.5px)}50%{transform:rotate(1.5deg)}}
 #pet[data-mood="normal"][data-walk-direction="right"][data-walking="true"] .puter-rig{scale:-1 1!important}
