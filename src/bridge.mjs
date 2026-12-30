@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module';
+const {version}=createRequire(import.meta.url)('../package.json');
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { existsSync,readdirSync,statSync } from 'node:fs';
@@ -33,7 +35,7 @@ export class Bridge extends EventEmitter {
         this.emit('approval', msg.params);
       } else this.emit('notification', msg);
     });
-    await this.call('initialize', {clientInfo:{name:'puter_companion',title:'Puter',version:'0.1.0'}});
+    await this.call('initialize', {clientInfo:{name:'puter_companion',title:'Puter',version}});
     this.child.stdin.write(JSON.stringify({method:'initialized',params:{}})+'\n');
     this.ready = true;
   }

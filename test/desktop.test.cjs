@@ -435,3 +435,20 @@ test('registration matches two differently padded sheets and keeps the same scal
     assert.deepEqual(draws[1].slice(1,5),[384,832,192,208]);
   }
 });
+
+test('weekly pace estimates depletion at sample time and skips invalid windows',async()=>{
+  const {usageRows}=await import('../public/usage.mjs');
+  const hour=3600000,now=Date.UTC(2026,11,30,12);
+  const window={windowDurationMins:10080,resetsAt:(now+147*hour)/1000,remaining:83};
+  const data={connected:true,updatedAt:now,windows:[window]};
+  const pace=usageRows(data,now)[0].pace;
+  assert.match(pace,/1\.4× pace · Est\. empty .*1d 20h early/);
+  assert.equal(usageRows(data,now+30000)[0].pace,pace);
+  assert.equal(usageRows(data,now+130000)[0].pace,'');
+  window.remaining=90;
+  assert.match(usageRows(data,now)[0].pace,/On track/);
+  for(const remaining of [0,100,null]){window.remaining=remaining;assert.equal(usageRows(data,now)[0].pace,'');}
+  window.remaining=83;
+  window.resetsAt=now/1000;
+  assert.equal(usageRows(data,now)[0].pace,'');
+});

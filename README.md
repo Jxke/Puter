@@ -8,11 +8,11 @@ Puter shows your Codex allowance, reset forecasts, and conversation usage beside
 
 Sign in to Codex on the same computer before launching Puter. If Puter cannot find Codex, install the Codex CLI and sign in there, or launch Puter with `CODEX_BIN` set to the full path of your Codex executable.
 
-| Download v0.1.1 | Installation |
+| Download v0.1.2 | Installation |
 | --- | --- |
-| [Windows x64](https://github.com/Jxke/Puter/releases/download/v0.1.1/Puter-0.1.1-win-x64.exe) | Run the installer, then launch Puter from the desktop or Start menu. |
-| [Mac with Apple silicon](https://github.com/Jxke/Puter/releases/download/v0.1.1/Puter-0.1.1-mac-arm64.dmg) | Open the disk image and drag Puter to Applications. |
-| [Mac with Intel](https://github.com/Jxke/Puter/releases/download/v0.1.1/Puter-0.1.1-mac-x64.dmg) | Open the disk image and drag Puter to Applications. |
+| [Windows x64](https://github.com/Jxke/Puter/releases/download/v0.1.2/Puter-0.1.2-win-x64.exe) | Run the installer, then launch Puter from the desktop or Start menu. |
+| [Mac with Apple silicon](https://github.com/Jxke/Puter/releases/download/v0.1.2/Puter-0.1.2-mac-arm64.dmg) | Open the disk image and drag Puter to Applications. |
+| [Mac with Intel](https://github.com/Jxke/Puter/releases/download/v0.1.2/Puter-0.1.2-mac-x64.dmg) | Open the disk image and drag Puter to Applications. |
 
 These builds are unsigned. Windows SmartScreen and macOS Gatekeeper may require approval. Only open installers you obtained from this repository.
 
@@ -20,7 +20,7 @@ These builds are unsigned. Windows SmartScreen and macOS Gatekeeper may require 
 
 ## Using Puter
 
-- Click Puter to see your remaining allowance. The reset signal refresh icon fetches the latest forecast from [codex-reset.com](https://codex-reset.com/).
+- Click Puter to see your remaining allowance. The weekly pace compares allowance used with time elapsed since the weekly window began. Above 1×, the estimated empty time assumes your average usage continues. The reset signal refresh icon fetches the latest forecast from [codex-reset.com](https://codex-reset.com/).
 - Right-click Puter or its notification area or menu bar icon for **Dashboard & settings**, avatar and motion controls, and **Quit**.
 - The dashboard has completion alerts, wandering, and phone pairing on the same Wi-Fi.
 
@@ -40,7 +40,7 @@ Right-click Puter or the tray or menu bar icon and choose **Avatar Studio…**. 
 
 ### Manage your library
 
-Select a saved skin and choose **Rename** or **Delete**. After confirmation, Puter moves only the library copy to the system trash. Removing the active avatar restores **Puter · original CRT**. If you remove Thor, you can [download the Thor sheet](https://raw.githubusercontent.com/Jxke/Puter/v0.1.1/desktop/skins/Thor.png) and import it again.
+Select a saved skin and choose **Rename** or **Delete**. After confirmation, Puter moves only the library copy to the system trash. Removing the active avatar restores **Puter · original CRT**. If you remove Thor, you can [download the Thor sheet](https://raw.githubusercontent.com/Jxke/Puter/v0.1.2/desktop/skins/Thor.png) and import it again.
 
 <img src="docs/rename-avatar.png" width="530" alt="Renaming Thor in Avatar Studio">
 
@@ -49,6 +49,8 @@ Select a saved skin and choose **Rename** or **Delete**. After confirmation, Put
 Use transparent PNG or WebP up to 20 MiB, with eight 192 × 208 cells per row. The first nine rows hold idle, run right, run left, wave, jump, error, waiting, working and review (6, 8, 8, 4, 5, 8, 6, 6, 6 frames). Two optional rows add 16 clockwise looks starting at twelve o’clock. The studio checks the grid, visible content and transparency. Check alignment and style in the preview yourself.
 
 Puter measures the idle silhouette once per load and fits the whole sheet to a common scale and floor, leaving room for wide poses and jumps. It preserves differences between drawings within the sheet. Custom avatars reuse jump poses for holding and flight, waiting for low allowance and still idle for sleep. The CRT's special screen effects and hand animations stay with the original.
+
+See the [design rules](design-rules.md) for typography, spacing and panel states.
 
 ## Build from source
 

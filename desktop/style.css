@@ -129,6 +129,17 @@ html:has(body.panel-window),body.panel-window{height:auto;overflow:visible}
 .allowance-line strong{grid-column:1;grid-row:2;font-size:21px}
 .allowance .bar{grid-column:2;grid-row:1;margin:0;height:5px}
 .allowance .reset{grid-column:2;grid-row:2;margin:0;font-size:11px;text-align:right}
+#panel-view>header strong i{font-style:normal;font-variant-emoji:text}
+#connection{display:inline-flex;align-items:center;gap:6px;line-height:16px}
+#connection::before{content:"";width:10px;height:10px;box-sizing:border-box;border:1px solid white;border-radius:50%;background:black;flex:none}
+#connection[data-state="connected"]::before{background:white}
+#connection[data-state="connecting"]::before{animation:connection-pulse .75s ease-in-out infinite alternate}
+@keyframes connection-pulse{from{background:black}to{background:white}}
+.allowance:has(.pace){row-gap:2px}
+.allowance:has(.pace) :is(.allowance-line span,.bar){margin-bottom:5px}
+.allowance:has(.pace) .allowance-line strong{grid-row:2/4;font-size:34px;line-height:.94;letter-spacing:-1px}
+.allowance:has(.pace) .reset{align-self:end;line-height:14px}
+.allowance .pace{grid-column:2;grid-row:3;align-self:start;margin-left:-26px;font-size:10.5px;line-height:14px;text-align:right;color:#ccc;font-variant-numeric:tabular-nums}
 #pair-box{text-align:center;border-top:1px solid #ddd;padding-top:12px}
 #pair-box img{display:block;margin:0 auto}
 #phone-key{user-select:text;font-size:13px;font-weight:bold}
@@ -270,15 +281,26 @@ body.panel-window::-webkit-scrollbar,#panel-view::-webkit-scrollbar{display:none
 #credits .forecast-actions{display:flex;align-items:center;gap:6px}
 .forecast-refresh{font-size:15px;line-height:1;min-width:22px;min-height:22px;padding:0;border-radius:50%}
 .forecast-refresh:hover{background:#fff2}
-#credits .forecast-updated{display:block;margin-bottom:6px;font-size:10px;color:#bcbcbc}
+#credits .forecast-updated{display:block;margin:0;font-size:10px;color:#bcbcbc}
 
-#credits .forecast header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:start}
-.forecast header > b{grid-column:1}
-.forecast-source{grid-column:2;grid-row:1 / span 2;text-align:right}
+#credits .forecast header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center}
+.forecast header > b{grid-column:1;line-height:16px}
+.forecast-source{display:contents;text-align:right}
 .forecast-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
-.forecast-updated{display:block;font-size:10px;opacity:.78}
+.forecast-updated{grid-column:2;grid-row:2;text-align:right;line-height:14px;opacity:.78}
 .forecast-readings{grid-column:1;line-height:1.4}
 
 #credits .forecast-history{font-size:9px;line-height:1.25;color:#bcbcbc}
 #credits .forecast header{-webkit-app-region:no-drag}
 #credits .forecast a{cursor:pointer}
+
+/* Align the brand, connection indicator and close control on one centerline. */
+#panel-view > header{align-items:center}
+#panel-view > header > strong{display:inline-flex;align-items:center;gap:6px;line-height:1}
+#panel-view > header > strong i{display:block;margin:0;font-size:20px;line-height:1}
+#close{position:relative;display:grid;place-items:center;flex:none;width:22px;height:22px;padding:0}
+#close::before,#close::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:1.5px;background:currentColor;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+#close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+#credits .forecast-actions{grid-column:2;grid-row:1;height:16px}
+#credits .forecast-readings{display:grid;gap:5px;line-height:1.4}
+#credits .forecast-history{line-height:14px}

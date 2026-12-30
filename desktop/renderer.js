@@ -139,8 +139,11 @@ if(kind==='pet'){
     try{
       const data=await api.state();
       latestData=data;
-      $('#connection').textContent=data.error?'Needs attention':data.connected?'Codex connected':'Disconnected';
-      $('#allowances').innerHTML=usageRows(data).map(w=>`<div class="allowance"><div class="allowance-line"><span>${w.label} remaining</span><strong>${w.percent}</strong></div><div class="bar"><i data-width="${w.value??0}"></i></div><div class="reset">${escapeText(w.reset)}</div></div>`).join('');
+      const connection=$('#connection');
+      const connecting=!data.connected&&!data.error&&!data.updatedAt;
+      connection.dataset.state=data.error?'disconnected':data.connected?'connected':connecting?'connecting':'disconnected';
+      connection.textContent=data.error?'Needs attention':data.connected?'Codex connected':connecting?'Connecting…':'Disconnected';
+      $('#allowances').innerHTML=usageRows(data).map(w=>`<div class="allowance"><div class="allowance-line"><span>${w.label} remaining</span><strong>${w.percent}</strong></div><div class="bar"><i data-width="${w.value??0}"></i></div><div class="reset">${escapeText(w.reset)}</div>${w.pace?`<div class="pace">${escapeText(w.pace)}</div>`:''}</div>`).join('');
       document.querySelectorAll('.bar i').forEach(el=>el.style.width=el.dataset.width+'%');
       if(!forecastRefreshing)renderCredits($('#credits'),data,{refresh:true});
       let chats;
@@ -158,7 +161,7 @@ if(kind==='pet'){
         return row;
       }));
       fitPanel();
-    }catch{ $('#connection').textContent='PC service unavailable'; }
+    }catch{ $('#connection').dataset.state='disconnected';$('#connection').textContent='PC service unavailable'; }
     finally{polling=false;}
   }
   $('#close').onclick=()=>api.hide();

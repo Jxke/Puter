@@ -28,7 +28,7 @@ function render(){
   for(const [id,key] of [['#chat-alerts','chatAlerts'],['#wander','walking']]){
     if(!$(id).disabled)$(id).checked=state.settings?.[key]??(key==='chatAlerts');
   }
-  $('#meters').innerHTML=usageRows(state).map(w=>`<article class="meter"><div class="meter-top">${w.label} allowance</div><div class="value">${w.percent}${w.value===null?'':'<small>remaining</small>'}</div><div class="track"><div class="fill" data-percent="${w.value??0}"></div></div><div class="reset">${esc(w.reset)}</div></article>`).join('');
+  $('#meters').innerHTML=usageRows(state).map(w=>`<article class="meter"><div class="meter-top">${w.label} allowance</div><div class="value">${w.percent}${w.value===null?'':'<small>remaining</small>'}</div><div class="track"><div class="fill" data-percent="${w.value??0}"></div></div><div class="reset">${esc(w.reset)}</div>${w.pace?`<div class="reset">${esc(w.pace)}</div>`:''}</article>`).join('');
   document.querySelectorAll('.fill').forEach(el=>el.style.width=el.dataset.percent+'%');
   renderCredits($('#credits'),state);
   $('#updated').textContent=state.updatedAt?'Updated '+date(state.updatedAt)+' · allowance, not token count':'No usage data yet';

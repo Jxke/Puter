@@ -9,13 +9,31 @@ function deadline(seconds,now,expiry=false){
   const interval=[minutes>=1440?Math.floor(minutes/1440)+'d':'',minutes>=60?Math.floor(minutes%1440/60)+'h':'',minutes%60+'m'].filter(Boolean).join(' ');
   return (expiry?'Expires in ':'Resets in ')+interval+' · '+time;
 }
+// Compare usage and elapsed time at the same reading, even between polls.
+export function weeklyPace(w,at,now){
+  const week=7*86400000,end=w?.resetsAt*1000,start=end-week;
+  if(!Number.isFinite(end)||!Number.isFinite(at)||at<start||at>now||now>=end||
+    !Number.isFinite(w.remaining)||w.remaining<=0||w.remaining>=100)return '';
+  const elapsed=Math.max(60000,at-start);
+  const used=(100-w.remaining)/100;
+  const ratio=used*week/elapsed;
+  const pace=ratio.toFixed(1)+'× pace';
+  if(ratio<=1)return pace+' · On track';
+  const empty=start+elapsed/used;
+  if(empty<=now)return '';
+  const time=new Date(empty).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
+  const hours=Math.floor((end-empty)/3600000);
+  const lead=hours>=24?Math.floor(hours/24)+'d '+hours%24+'h':hours?hours+'h':'<1h';
+  return pace+' · Est. empty '+time+' · '+lead+' early';
+}
 export function usageRows(data,now=Date.now()){
   const fresh=isFresh(data,now);
   return [[300,'Five-hour','5h'],[10080,'Weekly','7d']].filter(([duration])=>duration!==300||data.windows?.some(w=>w.windowDurationMins===300&&Number.isFinite(w.remaining))).map(([duration,label,short])=>{
     const w=data.windows?.find(item=>item.windowDurationMins===duration);
     const value=fresh&&Number.isFinite(w?.remaining)?Math.max(0,Math.min(100,Math.round(w.remaining))):null;
     const reset=!fresh?'Waiting for fresh data':w?deadline(w.resetsAt,now):'Not reported by Codex';
-    return {label,short,value,percent:value===null?'—':value+'%',reset};
+    const pace=fresh&&duration===10080?weeklyPace(w,data.updatedAt,now):'';
+    return {label,short,value,percent:value===null?'—':value+'%',reset,pace};
   });
 }
 export function resetSummary(data,now=Date.now()){
